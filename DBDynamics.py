@@ -9,6 +9,15 @@ import serial
 from scipy.interpolate import PchipInterpolator
 
 
+# 等待上一帧请求真正收发完成：先等发送队列排空，再留出一个串口读超时窗口。
+# scanDevices 只按 _delay() 的固定 50ms 回读时，离线 id 每次要吃满 0.1s 读超时，
+# 队列会持续积压，getDeviceType 返回的是自己刚清零的本地缓存，ID>0 的设备被漏扫。
+def _waitTxReply(device):
+    while not device._tx_queue.empty():
+        time.sleep(0.005)
+    time.sleep(device._connection.timeout + 0.02)
+
+
 # import usb
 # import usb.backend.libusb1
 
@@ -967,7 +976,9 @@ class Bee:
         for i in range(0, 64):
             self._motors[i][0][self._INDEX_BOARD_TYPE] = 0
         for i in range(0, 64):
-            if self.getDeviceType(i) != 0:
+            self._sendMessage(self._FUNC_READ, self._INDEX_BOARD_TYPE, i, 0, 0)
+            _waitTxReply(self)
+            if self._motors[i][0][self._INDEX_BOARD_TYPE] != 0:
                 online.append(i)
         print('Online Devices:')
         self.retransmitLimit = 3
@@ -1626,7 +1637,9 @@ class BeeS:
         for i in range(0, 64):
             self._motors[i][0][self._INDEX_BOARD_TYPE] = 0
         for i in range(0, 64):
-            if self.getDeviceType(i) != 0:
+            self._sendMessage(self._FUNC_READ, self._INDEX_BOARD_TYPE, i, 0, 0)
+            _waitTxReply(self)
+            if self._motors[i][0][self._INDEX_BOARD_TYPE] != 0:
                 self.online.append(i)
         print('Online Devices:', self.online)
         self.retransmitLimit = 3
@@ -2083,7 +2096,9 @@ class BeeAssistant:
         for i in range(0, 64):
             self._motors[i][0][self._INDEX_BOARD_TYPE] = 0
         for i in range(0, 64):
-            if self.getDeviceType(i) != 0:
+            self._sendMessage(self._FUNC_READ, self._INDEX_BOARD_TYPE, i, 0, 0)
+            _waitTxReply(self)
+            if self._motors[i][0][self._INDEX_BOARD_TYPE] != 0:
                 online.append(i)
         print('Online Devices:')
         self.retransmitLimit = 3
