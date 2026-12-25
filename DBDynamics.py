@@ -976,13 +976,13 @@ class Bee:
         online = []
         self.retransmitLimit = 0
         print('Searching Online Devices...')
-        for i in range(0, 64):
+        for i in range(0, 32):          # Bee/BeeS 系列最多 32 台设备，ID 0-31
             self._motors[i][0][self._INDEX_BOARD_TYPE] = 0
         # 离线 id 会吃满串口读超时：扫描期间临时缩短（2Mbps 下回包 <1ms），结束后恢复
         originalTimeout = self._connection.timeout
         self._connection.timeout = min(originalTimeout, 0.02)
         try:
-            for i in range(0, 64):
+            for i in range(0, 32):
                 if _scanProbe(self, i):
                     online.append(i)
         finally:
@@ -1645,13 +1645,13 @@ class BeeS:
         print('Searching Online Devices...')
         if len(self.online) > 0:
             self.online.clear()
-        for i in range(0, 64):
+        for i in range(0, 32):          # Bee/BeeS 系列最多 32 台设备，ID 0-31
             self._motors[i][0][self._INDEX_BOARD_TYPE] = 0
         # 离线 id 会吃满串口读超时：扫描期间临时缩短（2Mbps 下回包 <1ms），结束后恢复
         originalTimeout = self._connection.timeout
         self._connection.timeout = min(originalTimeout, 0.02)
         try:
-            for i in range(0, 64):
+            for i in range(0, 32):
                 if _scanProbe(self, i):
                     self.online.append(i)
         finally:
@@ -2108,13 +2108,13 @@ class BeeAssistant:
         online = []
         self.retransmitLimit = 0
         print('Searching Online Devices...')
-        for i in range(0, 64):
+        for i in range(0, 32):          # Bee/BeeS 系列最多 32 台设备，ID 0-31
             self._motors[i][0][self._INDEX_BOARD_TYPE] = 0
         # 离线 id 会吃满串口读超时：扫描期间临时缩短（2Mbps 下回包 <1ms），结束后恢复
         originalTimeout = self._connection.timeout
         self._connection.timeout = min(originalTimeout, 0.02)
         try:
-            for i in range(0, 64):
+            for i in range(0, 32):
                 if _scanProbe(self, i):
                     online.append(i)
         finally:
