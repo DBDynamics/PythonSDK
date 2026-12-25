@@ -1044,7 +1044,7 @@ class BeeS:
 
     _INDEX_KPP = 17
     _INDEX_KPI = 18
-    _INDEX_KVF = 19
+    _INDEX_KVF = 32
     _INDEX_KFF = 20
     _INDEX_LIMIT_POSITION_P = 36
     _INDEX_LIMIT_POSITION_N = 37
@@ -1105,7 +1105,6 @@ class BeeS:
     _STATUS_ESTOP = 0X40
 
     _INDEX_PHASE_CORRECT_CURRENT = 21
-    _INDEX_HOMING_TRIGGER = 14
 
     # Connect to the serial port and establish the communication
     def _connect(self):
@@ -1463,6 +1462,11 @@ class BeeS:
 
     def setHomingTriggerLevel(self, id, value):
         self._sendMessage(self._FUNC_WRITE, self._INDEX_HOMING_TRIGGER, id, 0, value)
+
+    def getHomingTriggerLevel(self, id):
+        self._sendMessage(self._FUNC_READ, self._INDEX_HOMING_TRIGGER, id, 0, 0)
+        self._delay()
+        return self._motors[id][0][self._INDEX_HOMING_TRIGGER]
 
     def setEncoderPolarityN(self, id):
         self._sendMessage(self._FUNC_WRITE, self._INDEX_ENCODER_POLARITY, id, 0, -1)
