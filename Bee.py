@@ -6,13 +6,16 @@ import time
 import serial
 
 
-# 等待上一帧请求真正收发完成：先等发送队列排空，再留出一个串口读超时窗口。
-# scanDevices 只按 _delay() 的固定 50ms 回读时，离线 id 每次要吃满 0.1s 读超时，
-# 队列会持续积压，getDeviceType 返回的是自己刚清零的本地缓存，ID>0 的设备被漏扫。
-def _waitTxReply(device):
-    while not device._tx_queue.empty():
-        time.sleep(0.005)
-    time.sleep(device._connection.timeout + 0.02)
+# 探测单个 id：先清 link_status 再发帧，等本次回包被解析或超时。
+# 直接读缓存/固定延时会让离线 id 吃满串口读超时并造成发送队列积压，
+# ID>0 的设备会因此被漏扫；这里按 link_status 精确等本次回包。
+def _scanProbe(device, dev_id):
+    device.link_status[dev_id] = 0
+    device._sendMessage(device._FUNC_READ, device._INDEX_BOARD_TYPE, dev_id, 0, 0)
+    deadline = time.time() + device._connection.timeout + 0.01
+    while device.link_status[dev_id] == 0 and time.time() < deadline:
+        time.sleep(0.001)
+    return device._motors[dev_id][0][device._INDEX_BOARD_TYPE] != 0
 
 class Bee:
     # Communication Profiles, do not change them!
@@ -545,11 +548,15 @@ class Bee:
         print('Searching Online Devices...')
         for i in range(0, 64):
             self._motors[i][0][self._INDEX_BOARD_TYPE] = 0
-        for i in range(0, 64):
-            self._sendMessage(self._FUNC_READ, self._INDEX_BOARD_TYPE, i, 0, 0)
-            _waitTxReply(self)
-            if self._motors[i][0][self._INDEX_BOARD_TYPE] != 0:
-                online.append(i)
+        # 离线 id 会吃满串口读超时：扫描期间临时缩短（2Mbps 下回包 <1ms），结束后恢复
+        originalTimeout = self._connection.timeout
+        self._connection.timeout = min(originalTimeout, 0.02)
+        try:
+            for i in range(0, 64):
+                if _scanProbe(self, i):
+                    online.append(i)
+        finally:
+            self._connection.timeout = originalTimeout
         print('Online Devices:')
         self.retransmitLimit = 3
         # print(online)
