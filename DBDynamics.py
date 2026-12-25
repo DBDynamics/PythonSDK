@@ -987,9 +987,8 @@ class Bee:
                     online.append(i)
         finally:
             self._connection.timeout = originalTimeout
-        print('Online Devices:')
+        print('Online Devices:', online)
         self.retransmitLimit = 3
-        # print(online)
         return online
 
     def saveParameters(self, id):
@@ -2119,9 +2118,8 @@ class BeeAssistant:
                     online.append(i)
         finally:
             self._connection.timeout = originalTimeout
-        print('Online Devices:')
+        print('Online Devices:', online)
         self.retransmitLimit = 3
-        # print(online)
         return online
 
     def saveParameters(self, id):
@@ -3626,9 +3624,8 @@ class BeeLDCS:
         for i in range(0, 32):
             if self.getDeviceType(i) != 0:
                 online.append(i)
-        print('Online Devices:')
+        print('Online Devices:', online)
         self.retransmitLimit = 3
-        # print(online)
         return online
 
     def tunePhase(self, id):
@@ -4225,9 +4222,8 @@ class Bull:
         for i in range(0, 32):
             if self.getDeviceType(i) != 0:
                 online.append(i)
-        print('Online Devices:')
+        print('Online Devices:', online)
         self.retransmitLimit = 3
-        # print(online)
         return online
 
     def tunePhase(self, id):

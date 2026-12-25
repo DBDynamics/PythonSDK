@@ -557,9 +557,8 @@ class Bee:
                     online.append(i)
         finally:
             self._connection.timeout = originalTimeout
-        print('Online Devices:')
+        print('Online Devices:', online)
         self.retransmitLimit = 3
-        # print(online)
         return online
 
     def saveParameters(self, id):
