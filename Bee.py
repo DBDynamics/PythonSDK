@@ -187,8 +187,13 @@ class Bee:
 
     # Stop the communication
     def stop(self):
-        time.sleep(1)
+        # 等发送队列排空（最多 1s）再停线程：比固定 sleep(1) 快，也不会丢在途帧
+        deadline = time.time() + 1.0
+        while not self._tx_queue.empty() and time.time() < deadline:
+            time.sleep(0.005)
         self._thread_stop_flag = 1
+        if self._thread1.is_alive():
+            self._thread1.join(timeout=0.5)
         print('Pyhton SDK for DBD Bee Stopped')
 
     def setPowerOn(self, id):

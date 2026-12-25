@@ -6,7 +6,6 @@ import struct
 import threading
 import time
 import serial
-from scipy.interpolate import PchipInterpolator
 
 
 # 探测单个 id：先清 link_status 再发帧，等本次回包被解析或超时。
@@ -617,8 +616,13 @@ class Bee:
 
     # Stop the communication
     def stop(self):
-        time.sleep(1)
+        # 等发送队列排空（最多 1s）再停线程：比固定 sleep(1) 快，也不会丢在途帧
+        deadline = time.time() + 1.0
+        while not self._tx_queue.empty() and time.time() < deadline:
+            time.sleep(0.005)
         self._thread_stop_flag = 1
+        if self._thread1.is_alive():
+            self._thread1.join(timeout=0.5)
         print('Pyhton SDK for DBD Bee Stopped')
 
     def setPowerOn(self, id):
@@ -1198,8 +1202,13 @@ class BeeS:
 
     # Stop the communication
     def stop(self):
-        time.sleep(1)
+        # 等发送队列排空（最多 1s）再停线程：比固定 sleep(1) 快，也不会丢在途帧
+        deadline = time.time() + 1.0
+        while not self._tx_queue.empty() and time.time() < deadline:
+            time.sleep(0.005)
         self._thread_stop_flag = 1
+        if self._thread1.is_alive():
+            self._thread1.join(timeout=0.5)
         print('Pyhton SDK for DBD BeeS Stopped')
 
     def tunePhase(self, id):
@@ -1207,6 +1216,7 @@ class BeeS:
 
     # set sync interpolation position
     def setSIPose(self, dt, pos):
+        from scipy.interpolate import PchipInterpolator   # 懒加载：只有同步插补需要 scipy
         timeline = []
         pos_0 = []
         pos_1 = []
